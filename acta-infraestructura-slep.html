@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acta Infraestructura de Red - SLEP Andalién Sur</title>
+  <style>
+    :root {
+      --primary: #073763;
+      --accent: #0168b3;
+      --danger: #c62828;
+      --warn: #ef6c00;
+      --ok: #2e7d32;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d0d7de;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; background: var(--bg); color: #1f2328; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      position: sticky; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1rem; }
+    .container { max-width: 920px; margin: 16px auto; padding: 0 12px 60px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-bottom: 14px; min-width: 0; overflow: hidden;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; min-width: 0; max-width: 100%; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem;
+    }
+    input[type="file"] { font-size: 0.8rem; }
+    textarea { min-height: 70px; resize: vertical; }
+    button {
+      border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #e9eef5; color: var(--primary); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .print-notice {
+      display: none; margin: 12px auto 0; max-width: 920px; padding: 10px 14px;
+      border-radius: 8px; background: #fff8e7; border: 1px solid #e0b44c;
+      color: #6b4c00; font-size: 0.86rem; line-height: 1.4;
+    }
+    .print-notice.show { display: block; }
+
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
+    .table-wrap table { min-width: 680px; margin-top: 0; }
+    .table-wrap input, .table-wrap select { min-width: 90px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: left; vertical-align: top; }
+    th { background: #eef3f8; }
+
+    .field-msg { margin-top: 4px; font-size: 0.78rem; line-height: 1.25; min-height: 0; }
+    .field-err { color: var(--danger); font-weight: 600; }
+    .field-warn { color: var(--warn); font-weight: 600; }
+    .input-err { border-color: var(--danger) !important; background: #fff5f5; }
+    .input-warn { border-color: var(--warn) !important; background: #fffaf2; }
+
+    .doc-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fafbfd; min-width: 0; }
+    .thumb { width: 100%; max-height: 190px; object-fit: contain; border-radius: 6px; margin-top: 8px; border: 1px solid var(--border); background: #fff; }
+    .pdf-badge {
+      margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #eef4fb;
+      border: 1px solid #b8cde3; color: var(--primary); font-size: 0.82rem; font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .sig-pad { border: 1px dashed #666; border-radius: 6px; background: #fff; width: 100%; height: 120px; touch-action: none; }
+
+    @media (max-width: 640px) {
+      header h1 { width: 100%; font-size: 0.95rem; }
+      header .row-actions { width: 100%; }
+      header .row-actions button { flex: 1; }
+      .card { padding: 12px; }
+    }
+
+    /* Vista exclusiva de impresión (PDF limpio) */
+    #printView { display: none; background: #fff; color: #111; }
+    .p-header { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 14px; }
+    .p-header h1 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .p-header p { margin: 2px 0 0; font-size: 0.82rem; color: #444; }
+    .p-section { margin-bottom: 14px; page-break-inside: avoid; }
+    .p-section h2 {
+      margin: 0 0 8px; font-size: 0.95rem; color: var(--primary);
+      border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;
+    }
+    .p-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 18px; font-size: 0.86rem; }
+    .p-item strong { color: #073763; }
+    .p-text { font-size: 0.85rem; line-height: 1.45; white-space: pre-wrap; margin: 4px 0; overflow-wrap: anywhere; }
+    .p-legal {
+      font-size: 0.82rem; line-height: 1.5; text-align: justify;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px;
+      padding: 10px 12px; margin: 10px 0 14px;
+    }
+    .p-docs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .p-doc-card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; page-break-inside: avoid; }
+    .p-doc-card h3 { margin: 0 0 6px; font-size: 0.82rem; color: #073763; }
+    .p-doc-card img { width: 100%; max-height: 220px; object-fit: contain; display: block; }
+    .p-sigs {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px; margin-top: 22px; page-break-inside: avoid; align-items: end;
+    }
+    .p-sig-box { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+    .p-sig-canvas { width: 100%; height: 80px; display: block; margin: 0 auto 4px; }
+    .p-sig-line {
+      width: 100%; border-top: 1px solid #333; padding-top: 5px;
+      font-size: 0.82rem; text-align: center; line-height: 1.35;
+    }
+    .p-empty { font-size: 0.82rem; color: #666; font-style: italic; }
+
+    @page { margin: 14mm; }
+    @media print {
+      header, .print-notice, #editorView { display: none !important; }
+      html, body { background: #fff; overflow: visible; }
+      #printView { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SLEP Andalién Sur · Acta de Red</h1>
+    <div class="row-actions" style="margin:0;">
+      <button class="btn-ok" onclick="exportPDF()">Generar PDF</button>
+      <button class="btn-danger" onclick="resetActa()">Nuevo Colegio</button>
+    </div>
+  </header>
+
+  <div id="printNotice" class="print-notice" role="status"></div>
+
+  <main id="editorView" class="container">
+    <section class="card">
+      <h2>1. Antecedentes Generales</h2>
+      <div class="grid">
+        <div>
+          <label for="colegio">Establecimiento *</label>
+          <input id="colegio" data-field="colegio" placeholder="Ej. Liceo..." />
+          <div class="field-msg" data-err-for="colegio"></div>
+        </div>
+        <div>
+          <label for="rbd">Código RBD *</label>
+          <input id="rbd" data-field="rbd" inputmode="numeric" placeholder="Ej. 4512" />
+          <div class="field-msg" data-err-for="rbd"></div>
+        </div>
+        <div>
+          <label for="comuna">Comuna *</label>
+          <select id="comuna" data-field="comuna">
+            <option value="">Seleccionar...</option>
+            <option>Concepción</option><option>Chiguayante</option><option>Florida</option><option>Hualqui</option>
+          </select>
+          <div class="field-msg" data-err-for="comuna"></div>
+        </div>
+        <div>
+          <label for="direccion">Dirección *</label>
+          <input id="direccion" data-field="direccion" />
+          <div class="field-msg" data-err-for="direccion"></div>
+        </div>
+        <div>
+          <label for="fecha">Fecha levantamiento *</label>
+          <input type="date" id="fecha" data-field="fecha" />
+          <div class="field-msg" data-err-for="fecha"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Conexión y Planos por Piso</h2>
+      <div class="grid" style="margin-bottom:10px;">
+        <div>
+          <label for="proyectoFibra">Proveedor / Proyecto Fibra</label>
+          <input id="proyectoFibra" data-field="proyectoFibra" placeholder="Ej. Conectividad 2030 / Entel" />
+        </div>
+        <div>
+          <label for="rackPrincipal">Ubicación Rack Principal</label>
+          <input id="rackPrincipal" data-field="rackPrincipal" placeholder="Ej. Sala Enlace - 1er piso" />
+        </div>
+      </div>
+      <label for="conexionDesc">Descripción fibra óptica / proveedores / racks</label>
+      <textarea id="conexionDesc" data-field="conexionDesc" placeholder="Ej. Conectividad 2030, proveedor, rack principal..."></textarea>
+
+      <div class="grid" style="margin-top:10px;">
+        <div class="doc-box">
+          <label for="fileFibra">Foto acometida / fibra (JPG, PNG, WEBP o PDF)</label>
+          <input id="fileFibra" type="file" accept="image/*,application/pdf" onchange="loadDoc(event, 'docFibra')" />
+          <div id="preview_docFibra"></div>
+          <div class="field-msg" data-err-for="docFibra"></div>
+        </div>
+        <div class="doc-box">
+          <label for="filePiso1">Plano 1er Piso (Imagen o PDF)</label>
+          <input id="filePiso1" type="file" accept="image/*,application/pdf" onchange="loadDoc(event, 'docPiso1')" />
+          <div id="preview_docPiso1"></div>
+          <div class="field-msg" data-err-for="docPiso1"></div>
+        </div>
+        <div class="doc-box">
+          <label for="filePiso2">Plano 2do Piso (Imagen o PDF)</label>
+          <input id="filePiso2" type="file" accept="image/*,application/pdf" onchange="loadDoc(event, 'docPiso2')" />
+          <div id="preview_docPiso2"></div>
+          <div class="field-msg" data-err-for="docPiso2"></div>
+        </div>
+        <div class="doc-box">
+          <label for="filePiso3">Plano 3er Piso (Imagen o PDF)</label>
+          <input id="filePiso3" type="file" accept="image/*,application/pdf" onchange="loadDoc(event, 'docPiso3')" />
+          <div id="preview_docPiso3"></div>
+          <div class="field-msg" data-err-for="docPiso3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Resumen Puntos de Red / Audio-Video</h2>
+      <button class="btn-primary" onclick="addPunto()">+ Agregar Punto</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sala / Oficina</th><th>Ubicación</th><th>Cant.</th><th>Certificado</th><th>Canalización</th><th>Estado</th><th>Observación</th><th></th></tr>
+          </thead>
+          <tbody id="puntosBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Equipamiento</h2>
+      <button class="btn-primary" onclick="addEquipo()">+ Agregar Equipo</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Piso</th><th>Ubicación</th><th>Tipo</th><th>Modelo</th><th>Estado</th><th>Observación</th><th></th></tr>
+          </thead>
+          <tbody id="equiposBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Recepción Conforme y Firmas</h2>
+      <div class="grid">
+        <div>
+          <label for="empresa">Empresa Constructora *</label>
+          <input id="empresa" data-field="empresa" placeholder="Ej. Constructora Sur SpA" />
+          <div class="field-msg" data-err-for="empresa"></div>
+        </div>
+        <div>
+          <label for="rutEmpresa">RUT Empresa *</label>
+          <input id="rutEmpresa" data-field="rutEmpresa" inputmode="text" placeholder="Ej. 76.123.452-8" />
+          <div class="field-msg" data-err-for="rutEmpresa"></div>
+        </div>
+        <div>
+          <label for="obra">Nombre de la Obra</label>
+          <input id="obra" data-field="obra" placeholder="Ej. Conservación Red Liceo N° 2" />
+          <div class="field-msg" data-err-for="obra"></div>
+        </div>
+        <div>
+          <label for="resolucion">Resolución Exenta N°</label>
+          <input id="resolucion" data-field="resolucion" inputmode="numeric" placeholder="Ej. 1234" />
+          <div class="field-msg" data-err-for="resolucion"></div>
+        </div>
+      </div>
+      <label style="margin-top:10px;" for="observaciones">Observaciones adicionales / enlace Drive</label>
+      <textarea id="observaciones" data-field="observaciones"></textarea>
+
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label for="rep1">Representante 1 (SLEP / Inspector)</label>
+          <input id="rep1" data-field="rep1" placeholder="Nombre completo" style="margin-bottom:6px;" />
+          <div class="field-msg" data-err-for="rep1"></div>
+          <canvas id="sig1" class="sig-pad"></canvas>
+          <button class="btn-ghost" onclick="clearSig('sig1')">Limpiar firma 1</button>
+        </div>
+        <div>
+          <label for="rep2">Representante 2 (Constructora)</label>
+          <input id="rep2" data-field="rep2" placeholder="Nombre completo" style="margin-bottom:6px;" />
+          <div class="field-msg" data-err-for="rep2"></div>
+          <canvas id="sig2" class="sig-pad"></canvas>
+          <button class="btn-ghost" onclick="clearSig('sig2')">Limpiar firma 2</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="printView"></section>
+
+  <script>
+    const STORAGE_KEY = 'slep_acta_red_v10';
+    let state = {
+      fields: {},
+      docs: {},
+      puntos: [],
+      equipos: [],
+      sigs: {}
+    };
+
+    const SANITIZERS = {
+      rbd: v => v.replace(/\D+/g, ''),
+      resolucion: v => v.replace(/[^0-9-]/g, ''),
+      rutEmpresa: v => v.replace(/[^0-9kK.\-\s]/g, '').toUpperCase(),
+      rep1: v => v.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-\s]/g, ''),
+      rep2: v => v.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-\s]/g, ''),
+      empresa: v => v.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ.,&/\-\s]/g, ''),
+      obra: v => v.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ°.,/\-\s]/g, '')
+    };
+
+    function getTodayISO() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function formatFechaCL(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function normalizarRut(rut = '') {
+      return rut.replace(/[^0-9kK]/g, '').toUpperCase();
+    }
+
+    function evaluarRutEmpresa(rut = '') {
+      const clean = normalizarRut(rut);
+      if (!clean) return { status: 'empty' };
+      if (clean.length < 2) return { status: 'invalid', msg: 'RUT incompleto.' };
+
+      const cuerpoStr = clean.slice(0, -1);
+      const dv = clean.slice(-1);
+      if (!/^\d+$/.test(cuerpoStr)) return { status: 'invalid', msg: 'El DV debe ser un número (0-9) o K.' };
+
+      let suma = 0;
+      let multiplo = 2;
+      for (let i = cuerpoStr.length - 1; i >= 0; i--) {
+        suma += Number(cuerpoStr[i]) * multiplo;
+        multiplo = multiplo === 7 ? 2 : multiplo + 1;
+      }
+      const resto = 11 - (suma % 11);
+      const dvEsperado = resto === 11 ? '0' : resto === 10 ? 'K' : String(resto);
+
+      if (dv !== dvEsperado) {
+        return { status: 'invalid', msg: `Dígito verificador no calza (esperado: ${dvEsperado}).` };
+      }
+
+      if (Number(cuerpoStr) < 50000000) {
+        return {
+          status: 'warn',
+          msg: 'RUT bajo 50.000.000: verifica si corresponde a persona natural/EIRL o empresa.'
+        };
+      }
+
+      return { status: 'ok' };
+    }
+
+    function save() {
+      const today = getTodayISO();
+      document.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.dataset.field;
+        let val = el.value;
+        if (key === 'fecha') {
+          el.max = today;
+          if (val && val > today) {
+            val = today;
+            el.value = today;
+          }
+        }
+        if (SANITIZERS[key]) {
+          const clean = SANITIZERS[key](val);
+          if (clean !== val) {
+            val = clean;
+            el.value = clean;
+          }
+        }
+        state.fields[key] = val;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      validate();
+    }
+
+    function load() {
+      const today = getTodayISO();
+      document.getElementById('fecha').max = today;
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+
+      if (!state.fields.fecha || state.fields.fecha > today) state.fields.fecha = today;
+
+      document.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.dataset.field;
+        if (state.fields[key] !== undefined) el.value = state.fields[key];
+        el.addEventListener('input', save);
+        el.addEventListener('change', save);
+      });
+
+      Object.keys(state.docs || {}).forEach(renderDocPreview);
+      renderPuntos();
+      renderEquipos();
+      restoreSigs();
+      validate();
+    }
+
+    function isAllowedDoc(file) {
+      const isImg = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif)$/i.test(file.name);
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      return isImg || isPdf;
+    }
+
+    function loadDoc(e, key) {
+      const file = e.target.files[0];
+      const msgEl = document.querySelector(`[data-err-for="${key}"]`);
+      if (!file) return;
+
+      if (!isAllowedDoc(file)) {
+        e.target.value = '';
+        delete state.docs[key];
+        renderDocPreview(key);
+        msgEl.className = 'field-msg field-err';
+        msgEl.textContent = 'Solo se permiten imágenes (JPG, PNG, WEBP) o PDF.';
+        save();
+        return;
+      }
+
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      const reader = new FileReader();
+
+      if (isPdf) {
+        reader.onload = () => {
+          state.docs[key] = { name: file.name, type: 'application/pdf', dataUrl: reader.result };
+          renderDocPreview(key);
+          save();
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1000 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.docs[key] = { name: file.name, type: 'image/jpeg', dataUrl: canvas.toDataURL('image/jpeg', 0.75) };
+          renderDocPreview(key);
+          save();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDocPreview(key) {
+      const container = document.getElementById(`preview_${key}`);
+      if (!container) return;
+      const doc = state.docs?.[key];
+      if (!doc) { container.innerHTML = ''; return; }
+      if (doc.type === 'application/pdf') {
+        container.innerHTML = `<div class="pdf-badge">PDF adjunto: ${escapeHtml(doc.name)}</div>`;
+      } else {
+        container.innerHTML = `<img class="thumb" src="${doc.dataUrl}" alt="${escapeHtml(doc.name)}" />`;
+      }
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function addPunto() {
+      state.puntos.push({ sala: '', ubicacion: '', cant: 1, cert: 'Sí', canal: 'EMT', estado: 'Operativo', obs: '' });
+      renderPuntos(); save();
+    }
+    function renderPuntos() {
+      const tb = document.getElementById('puntosBody');
+      tb.innerHTML = state.puntos.map((p, i) => `
+        <tr>
+          <td><input value="${escapeHtml(p.sala)}" oninput="state.puntos[${i}].sala=this.value;save()"></td>
+          <td><input value="${escapeHtml(p.ubicacion)}" oninput="state.puntos[${i}].ubicacion=this.value;save()"></td>
+          <td><input type="number" min="0" value="${p.cant}" oninput="state.puntos[${i}].cant=+this.value;save()"></td>
+          <td><select onchange="state.puntos[${i}].cert=this.value;save()"><option ${p.cert==='Sí'?'selected':''}>Sí</option><option ${p.cert==='No'?'selected':''}>No</option></select></td>
+          <td><input value="${escapeHtml(p.canal)}" oninput="state.puntos[${i}].canal=this.value;save()"></td>
+          <td><select onchange="state.puntos[${i}].estado=this.value;save()"><option ${p.estado==='Operativo'?'selected':''}>Operativo</option><option ${p.estado==='Sin servicio'?'selected':''}>Sin servicio</option><option ${p.estado==='Dañado'?'selected':''}>Dañado</option></select></td>
+          <td>
+            <input value="${escapeHtml(p.obs)}" oninput="state.puntos[${i}].obs=this.value;save()">
+            <div class="field-msg" data-punto-err="${i}"></div>
+          </td>
+          <td><button class="btn-danger" onclick="state.puntos.splice(${i},1);renderPuntos();save()">X</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addEquipo() {
+      state.equipos.push({ piso: '1', ubicacion: '', tipo: 'Switch', modelo: '', estado: 'Operativo', obs: '' });
+      renderEquipos(); save();
+    }
+    function renderEquipos() {
+      const tb = document.getElementById('equiposBody');
+      tb.innerHTML = state.equipos.map((eq, i) => `
+        <tr>
+          <td><input value="${escapeHtml(eq.piso)}" oninput="state.equipos[${i}].piso=this.value;save()"></td>
+          <td><input value="${escapeHtml(eq.ubicacion)}" oninput="state.equipos[${i}].ubicacion=this.value;save()"></td>
+          <td><input value="${escapeHtml(eq.tipo)}" oninput="state.equipos[${i}].tipo=this.value;save()"></td>
+          <td><input value="${escapeHtml(eq.modelo)}" oninput="state.equipos[${i}].modelo=this.value;save()"></td>
+          <td><select onchange="state.equipos[${i}].estado=this.value;save()"><option ${eq.estado==='Operativo'?'selected':''}>Operativo</option><option ${eq.estado==='Dañado'?'selected':''}>Dañado</option><option ${eq.estado==='Faltante'?'selected':''}>Faltante</option></select></td>
+          <td>
+            <input value="${escapeHtml(eq.obs)}" oninput="state.equipos[${i}].obs=this.value;save()">
+            <div class="field-msg" data-equipo-err="${i}"></div>
+          </td>
+          <td><button class="btn-danger" onclick="state.equipos.splice(${i},1);renderEquipos();save()">X</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function setFieldMsg(key, type, text) {
+      const el = document.querySelector(`[data-err-for="${key}"]`);
+      const input = document.getElementById(key);
+      if (input) input.classList.remove('input-err', 'input-warn');
+      if (!el) return;
+      if (!text) { el.className = 'field-msg'; el.textContent = ''; return; }
+      el.className = `field-msg field-${type}`;
+      el.textContent = text;
+      if (input) input.classList.add(type === 'err' ? 'input-err' : 'input-warn');
+    }
+
+    function validate() {
+      let hasErrors = false;
+      const f = state.fields;
+      const today = getTodayISO();
+
+      const setReq = (id, msg) => {
+        if (!f[id]?.trim()) { setFieldMsg(id, 'err', msg); hasErrors = true; }
+        else setFieldMsg(id, '', '');
+      };
+
+      setReq('colegio', 'Obligatorio: ingresa el nombre del establecimiento.');
+      if (!f.rbd?.trim()) {
+        setFieldMsg('rbd', 'err', 'Obligatorio: solo números (ej. 4512).');
+        hasErrors = true;
+      } else if (!/^\d+$/.test(f.rbd.trim())) {
+        setFieldMsg('rbd', 'err', 'El RBD solo acepta dígitos numéricos.');
+        hasErrors = true;
+      } else setFieldMsg('rbd', '', '');
+
+      setReq('comuna', 'Obligatorio: selecciona una comuna.');
+      setReq('direccion', 'Obligatorio: ingresa la dirección.');
+
+      if (!f.fecha) {
+        setFieldMsg('fecha', 'err', 'Obligatorio: selecciona la fecha de levantamiento.');
+        hasErrors = true;
+      } else if (f.fecha > today) {
+        setFieldMsg('fecha', 'err', `No puede ser una fecha futura (máximo hoy: ${today}).`);
+        hasErrors = true;
+      } else setFieldMsg('fecha', '', '');
+
+      const empresa = (f.empresa || '').trim();
+      if (!empresa) setFieldMsg('empresa', 'warn', 'Recomendado para recepción conforme.');
+      else if (/^\d+$/.test(empresa)) setFieldMsg('empresa', 'warn', 'Verifica: parece solo un número, indica la razón social.');
+      else setFieldMsg('empresa', '', '');
+
+      const rutCheck = evaluarRutEmpresa(f.rutEmpresa);
+      if (rutCheck.status === 'empty') setFieldMsg('rutEmpresa', 'warn', 'Recomendado para recepción conforme.');
+      else if (rutCheck.status === 'invalid') { setFieldMsg('rutEmpresa', 'err', rutCheck.msg); hasErrors = true; }
+      else if (rutCheck.status === 'warn') setFieldMsg('rutEmpresa', 'warn', rutCheck.msg);
+      else setFieldMsg('rutEmpresa', '', '');
+
+      const resol = (f.resolucion || '').trim();
+      if (resol && !/^[0-9-]+$/.test(resol)) {
+        setFieldMsg('resolucion', 'err', 'Solo números (o guion si aplica).');
+        hasErrors = true;
+      } else setFieldMsg('resolucion', '', '');
+
+      ['rep1', 'rep2'].forEach(id => {
+        const val = (f[id] || '').trim();
+        if (val && !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-\s]+$/.test(val)) {
+          setFieldMsg(id, 'err', 'Solo texto (sin números).');
+          hasErrors = true;
+        } else setFieldMsg(id, '', '');
+      });
+
+      setFieldMsg('obra', '', '');
+
+      if (!state.docs?.docFibra) setFieldMsg('docFibra', 'warn', 'Falta adjuntar foto o PDF de acometida/fibra.');
+      else setFieldMsg('docFibra', '', '');
+      ['docPiso1', 'docPiso2', 'docPiso3'].forEach(k => setFieldMsg(k, '', ''));
+
+      state.puntos.forEach((p, i) => {
+        const el = document.querySelector(`[data-punto-err="${i}"]`);
+        if (!el) return;
+        if (p.estado !== 'Operativo' && p.cert === 'Sí') {
+          el.className = 'field-msg field-err';
+          el.textContent = `Contradicción: está "${p.estado}" pero Certificado es "Sí".`;
+          hasErrors = true;
+        } else if (p.estado !== 'Operativo' && !p.obs.trim()) {
+          el.className = 'field-msg field-warn';
+          el.textContent = `Agrega observación por estar "${p.estado}".`;
+        } else { el.className = 'field-msg'; el.textContent = ''; }
+      });
+
+      state.equipos.forEach((eq, i) => {
+        const el = document.querySelector(`[data-equipo-err="${i}"]`);
+        if (!el) return;
+        if (eq.estado !== 'Operativo' && !eq.obs.trim()) {
+          el.className = 'field-msg field-err';
+          el.textContent = `Obligatorio: detalla el respaldo por estar "${eq.estado}".`;
+          hasErrors = true;
+        } else { el.className = 'field-msg'; el.textContent = ''; }
+      });
+
+      return !hasErrors;
+    }
+
+    function buildPrintView() {
+      const f = state.fields;
+      const docLabels = [
+        ['docFibra', 'Acometida / Fibra Óptica'],
+        ['docPiso1', 'Plano 1er Piso'],
+        ['docPiso2', 'Plano 2do Piso'],
+        ['docPiso3', 'Plano 3er Piso']
+      ];
+      const attachedDocs = docLabels.filter(([k]) => state.docs?.[k]);
+
+      const docsHtml = attachedDocs.length
+        ? `<div class="p-docs">${attachedDocs.map(([k, title]) => {
+            const d = state.docs[k];
+            const content = d.type === 'application/pdf'
+              ? `<div class="pdf-badge">Documento PDF adjunto: ${escapeHtml(d.name)}</div>`
+              : `<img src="${d.dataUrl}" alt="${escapeHtml(title)}" />`;
+            return `<div class="p-doc-card"><h3>${title}</h3>${content}</div>`;
+          }).join('')}</div>`
+        : `<p class="p-empty">No se adjuntaron fotografías ni planos.</p>`;
+
+      const puntosHtml = state.puntos.length
+        ? `<table><thead><tr><th>Sala / Oficina</th><th>Ubicación</th><th>Cant.</th><th>Cert.</th><th>Canalización</th><th>Estado</th><th>Observación</th></tr></thead>
+           <tbody>${state.puntos.map(p => `<tr>
+             <td>${escapeHtml(p.sala || '—')}</td><td>${escapeHtml(p.ubicacion || '—')}</td><td>${p.cant}</td>
+             <td>${escapeHtml(p.cert)}</td><td>${escapeHtml(p.canal || '—')}</td><td>${escapeHtml(p.estado)}</td><td>${escapeHtml(p.obs || '—')}</td>
+           </tr>`).join('')}</tbody></table>`
+        : `<p class="p-empty">Sin registros de puntos de red.</p>`;
+
+      const equiposHtml = state.equipos.length
+        ? `<table><thead><tr><th>Piso</th><th>Ubicación</th><th>Tipo</th><th>Modelo</th><th>Estado</th><th>Observación</th></tr></thead>
+           <tbody>${state.equipos.map(eq => `<tr>
+             <td>${escapeHtml(eq.piso || '—')}</td><td>${escapeHtml(eq.ubicacion || '—')}</td><td>${escapeHtml(eq.tipo || '—')}</td>
+             <td>${escapeHtml(eq.modelo || '—')}</td><td>${escapeHtml(eq.estado)}</td><td>${escapeHtml(eq.obs || '—')}</td>
+           </tr>`).join('')}</tbody></table>`
+        : `<p class="p-empty">Sin registros de equipamiento.</p>`;
+
+      const legalText = `En ${escapeHtml(f.comuna || 'la comuna indicada')}, a ${formatFechaCL(f.fecha)}, en dependencias del establecimiento educacional ${escapeHtml(f.colegio || '—')} (RBD ${escapeHtml(f.rbd || '—')}), ubicado en ${escapeHtml(f.direccion || '—')}, se deja constancia del levantamiento de infraestructura de red. La empresa ${escapeHtml(f.empresa || '—')}, RUT ${escapeHtml(f.rutEmpresa || '—')}, adjudicataria de la obra "${escapeHtml(f.obra || '—')}", recibe conforme y bajo su resguardo la infraestructura registrada en esta acta y su respaldo audiovisual, conforme a la Resolución Exenta N° ${escapeHtml(f.resolucion || '—')} de las bases administrativas correspondientes.`;
+
+      document.getElementById('printView').innerHTML = `
+        <div class="p-header">
+          <h1>SERVICIO LOCAL DE EDUCACIÓN PÚBLICA ANDALIÉN SUR</h1>
+          <p>Acta Infraestructura de Red — Concepción | Chiguayante | Florida | Hualqui</p>
+        </div>
+
+        <div class="p-section">
+          <h2>1. Antecedentes Generales</h2>
+          <div class="p-grid">
+            <div class="p-item"><strong>Establecimiento:</strong> ${escapeHtml(f.colegio || '—')}</div>
+            <div class="p-item"><strong>Código RBD:</strong> ${escapeHtml(f.rbd || '—')}</div>
+            <div class="p-item"><strong>Comuna:</strong> ${escapeHtml(f.comuna || '—')}</div>
+            <div class="p-item"><strong>Fecha:</strong> ${formatFechaCL(f.fecha)}</div>
+            <div class="p-item" style="grid-column:1/-1;"><strong>Dirección:</strong> ${escapeHtml(f.direccion || '—')}</div>
+          </div>
+        </div>
+
+        <div class="p-section">
+          <h2>2. Conexión y Planos por Piso</h2>
+          <div class="p-grid" style="margin-bottom:6px;">
+            <div class="p-item"><strong>Proveedor / Proyecto Fibra:</strong> ${escapeHtml(f.proyectoFibra || '—')}</div>
+            <div class="p-item"><strong>Rack Principal:</strong> ${escapeHtml(f.rackPrincipal || '—')}</div>
+          </div>
+          <p class="p-text">${escapeHtml(f.conexionDesc || 'Sin descripción adicional.')}</p>
+          ${docsHtml}
+        </div>
+
+        <div class="p-section">
+          <h2>3. Resumen Puntos de Red / Audio-Video</h2>
+          ${puntosHtml}
+        </div>
+
+        <div class="p-section">
+          <h2>4. Equipamiento</h2>
+          ${equiposHtml}
+        </div>
+
+        <div class="p-section">
+          <h2>5. Toma de Conocimiento y Recepción Conforme</h2>
+          <div class="p-grid">
+            <div class="p-item"><strong>Empresa Constructora:</strong> ${escapeHtml(f.empresa || '—')}</div>
+            <div class="p-item"><strong>RUT Empresa:</strong> ${escapeHtml(f.rutEmpresa || '—')}</div>
+            <div class="p-item"><strong>Nombre de la Obra:</strong> ${escapeHtml(f.obra || '—')}</div>
+            <div class="p-item"><strong>Resolución Exenta N°:</strong> ${escapeHtml(f.resolucion || '—')}</div>
+          </div>
+          <div class="p-legal">${legalText}</div>
+          ${f.observaciones?.trim() ? `<p class="p-text" style="margin-top:8px;"><strong>Observaciones / Respaldo Drive:</strong> ${escapeHtml(f.observaciones)}</p>` : ''}
+
+          <div class="p-sigs">
+            <div class="p-sig-box">
+              ${state.sigs.sig1 ? `<canvas id="printSig1" class="p-sig-canvas" width="420" height="120"></canvas>` : `<div style="height:80px;"></div>`}
+              <div class="p-sig-line"><strong>${escapeHtml(f.rep1 || '____________________________')}</strong><br/>Representante SLEP / Inspector</div>
+            </div>
+            <div class="p-sig-box">
+              ${state.sigs.sig2 ? `<canvas id="printSig2" class="p-sig-canvas" width="420" height="120"></canvas>` : `<div style="height:80px;"></div>`}
+              <div class="p-sig-line"><strong>${escapeHtml(f.rep2 || '____________________________')}</strong><br/>Representante Constructora</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function paintPrintSignatures() {
+      const pairs = [
+        ['sig1', 'printSig1'],
+        ['sig2', 'printSig2']
+      ];
+      for (const [srcId, dstId] of pairs) {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (!src || !dst || !state.sigs[srcId]) continue;
+        const dctx = dst.getContext('2d');
+        dctx.clearRect(0, 0, dst.width, dst.height);
+        dctx.drawImage(src, 0, 0, dst.width, dst.height);
+      }
+    }
+
+    function setupSig(id) {
+      const c = document.getElementById(id);
+      const ctx = c.getContext('2d');
+      let drawing = false;
+      const pos = e => {
+        const r = c.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) };
+      };
+      const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+      const move = e => { if (!drawing) return; const p = pos(e); ctx.lineWidth = 2; ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+      const end = () => { if (!drawing) return; drawing = false; state.sigs[id] = c.toDataURL('image/png'); save(); };
+      c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      c.addEventListener('touchstart', start, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+    }
+    function clearSig(id) {
+      const c = document.getElementById(id);
+      c.getContext('2d').clearRect(0, 0, c.width, c.height);
+      delete state.sigs[id]; save();
+    }
+    function restoreSigs() {
+      ['sig1', 'sig2'].forEach(id => {
+        if (state.sigs[id]) {
+          const c = document.getElementById(id);
+          const img = new Image();
+          img.onload = () => c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          img.src = state.sigs[id];
+        }
+      });
+    }
+
+    function showPrintNotice(msg) {
+      const el = document.getElementById('printNotice');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function hidePrintNotice() {
+      const el = document.getElementById('printNotice');
+      if (!el) return;
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+
+    window.addEventListener('beforeprint', () => {
+      buildPrintView();
+      paintPrintSignatures();
+    });
+
+    function exportPDF() {
+      hidePrintNotice();
+      if (!validate()) {
+        const ok = confirm('Hay errores marcados bajo los campos. ¿Exportar PDF de todas formas?');
+        if (!ok) return;
+      }
+      buildPrintView();
+      paintPrintSignatures();
+
+      if (typeof window.print !== 'function') {
+        showPrintNotice('Este navegador no permite abrir la impresión desde el botón. Usa el menú del navegador -> Compartir o Imprimir -> Guardar como PDF.');
+        return;
+      }
+
+      let printFired = false;
+      const onAfterPrint = () => {
+        printFired = true;
+        window.removeEventListener('afterprint', onAfterPrint);
+      };
+      window.addEventListener('afterprint', onAfterPrint, { once: true });
+
+      try {
+        window.print();
+      } catch (err) {
+        showPrintNotice('No se pudo abrir el cuadro de impresión automáticamente. Usa el menú del navegador -> Imprimir -> Guardar como PDF.');
+        return;
+      }
+
+      setTimeout(() => {
+        window.removeEventListener('afterprint', onAfterPrint);
+        if (!printFired && document.visibilityState === 'visible') {
+          showPrintNotice('Si no apareció el selector de PDF en tu celular, abre la página en Chrome/Brave y usa Menú -> Imprimir -> Guardar como PDF.');
+        }
+      }, 900);
+    }
+
+    function resetActa() {
+      if (!confirm('¿Limpiar todos los datos para iniciar el levantamiento de otro colegio?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    setupSig('sig1');
+    setupSig('sig2');
+    load();
+  </script>
+</body>
+</html>
